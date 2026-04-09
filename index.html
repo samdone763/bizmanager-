@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BizManager — Simamia Biashara Yako</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00C896;
+    --green-dark: #00A87E;
+    --bg: #0A0F1E;
+    --card: #111827;
+    --border: #1F2937;
+    --text: #F9FAFB;
+    --muted: #6B7280;
+    --danger: #EF4444;
+    --warning: #F59E0B;
+    --info: #3B82F6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── AUTH PAGES ── */
+  .auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(ellipse at 20% 50%, rgba(0,200,150,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(59,130,246,0.06) 0%, transparent 50%),
+                var(--bg);
+  }
+
+  .auth-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+
+  .logo-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--green);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .logo-text {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .logo-text span { color: var(--green); }
+
+  h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  input, select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--green);
+  }
+
+  select option { background: var(--card); }
+
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--green);
+    color: #000;
+  }
+
+  .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn-outline:hover { border-color: var(--green); color: var(--green); }
+
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+  }
+
+  .switch-text {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .switch-text a {
+    color: var(--green);
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  /* ── DASHBOARD ── */
+  .dashboard { display: none; min-height: 100vh; }
+
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 240px;
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+  }
+
+  .sidebar.open { transform: translateX(0); }
+
+  .sidebar .logo { margin-bottom: 32px; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .nav-item:hover { background: var(--bg); color: var(--text); }
+  .nav-item.active { background: rgba(0,200,150,0.1); color: var(--green); }
+  .nav-item .icon { font-size: 18px; width: 24px; text-align: center; }
+
+  .nav-bottom { margin-top: auto; }
+
+  .main {
+    margin-left: 0;
+    padding: 0;
+    min-height: 100vh;
+    transition: margin 0.3s;
+  }
+
+  .topbar {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .menu-btn {
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 22px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .topbar-title {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .user-badge {
+    background: rgba(0,200,150,0.1);
+    color: var(--green);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .content { padding: 20px; }
+
+  /* ── PAGES ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── STATS ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 16px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .stat-value.green { color: var(--green); }
+  .stat-value.red { color: var(--danger); }
+  .stat-value.blue { color: var(--info); }
+  .stat-value.yellow { color: var(--warning); }
+
+  /* ── SECTION ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .btn-sm {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--green);
+    color: #000;
+    transition: all 0.2s;
+  }
+
+  .btn-sm:hover { background: var(--green-dark); }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,0,0,0.2);
+  }
+
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .badge-green { background: rgba(0,200,150,0.15); color: var(--green); }
+  .badge-red { background: rgba(239,68,68,0.15); color: var(--danger); }
+  .badge-yellow { background: rgba(245,158,11,0.15); color: var(--warning); }
+  .badge-blue { background: rgba(59,130,246,0.15); color: var(--info); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px 20px 0 0;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .modal-title { font-size: 18px; font-weight: 700; }
+
+  .close-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 999;
+    transition: transform 0.3s;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: var(--green); color: var(--green); }
+  .toast.error { border-color: var(--danger); color: var(--danger); }
+
+  /* ── OVERLAY ── */
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 90;
+  }
+
+  .sidebar-overlay.open { display: block; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+
+  .profit-positive { color: var(--green); }
+  .profit-negative { color: var(--danger); }
+
+  .loading {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN PAGE ── -->
+<div class="auth-page" id="loginPage">
+  <div class="auth-card">
+    <div class="logo">
+      <div class="logo-icon">🏪</div>
+      <div class="logo-text">Biz<span>Manager</span></div>
+    </div>
+    <h2>Karibu tena!</h2>
+    <p class="subtitle">Ingia kusimamia biashara yako</p>
+
+    <div class="form-group">
+      <label>Barua pepe</label>
+      <input type="email" id="loginEmail" placeholder="mfano@gmail.com">
+    </div>
+    <div class="form-group">
+      <label>Nenosiri</label>
+      <input type="password" id="loginPassword" placeholder="••••••••">
+    </div>
+    <button class="btn btn-primary" onclick="login()">Ingia</button>
+    <div class="switch-text">
+      Huna akaunti? <a onclick="showRegister()">Jisajili hapa</a>
+    </div>
+  </div>
+</div>
+
+<!-- ── REGISTER PAGE ── -->
+<div class="auth-page" id="registerPage" style="display:none">
+  <div class="auth-card">
+    <div class="logo">
+      <div class="logo-icon">🏪</div>
+      <div class="logo-text">Biz<span>Manager</span></div>
+    </div>
+    <h2>Unda akaunti</h2>
+    <p class="subtitle">Anza kusimamia biashara yako leo</p>
+
+    <div class="form-group">
+      <label>Jina kamili</label>
+      <input type="text" id="regName" placeholder="Jina lako">
+    </div>
+    <div class="form-group">
+      <label>Barua pepe</label>
+      <input type="email" id="regEmail" placeholder="mfano@gmail.com">
+    </div>
+    <div class="form-group">
+      <label>Nenosiri</label>
+      <input type="password" id="regPassword" placeholder="Nenosiri imara">
+    </div>
+    <button class="btn btn-primary" onclick="register()">Jisajili</button>
+    <div class="switch-text">
+      Una akaunti? <a onclick="showLogin()">Ingia hapa</a>
+    </div>
+  </div>
+</div>
+
+<!-- ── DASHBOARD ── -->
+<div class="dashboard" id="dashboard">
+
+  <!-- Sidebar Overlay -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <div class="logo-icon">🏪</div>
+      <div class="logo-text">Biz<span>Manager</span></div>
+    </div>
+
+    <div class="nav-item active" onclick="showPage('home')" id="nav-home">
+      <span class="icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('products')" id="nav-products">
+      <span class="icon">📦</span> Bidhaa
+    </div>
+    <div class="nav-item" onclick="showPage('sales')" id="nav-sales">
+      <span class="icon">🛒</span> Mauzo
+    </div>
+    <div class="nav-item" onclick="showPage('employees')" id="nav-employees">
+      <span class="icon">👥</span> Wafanyakazi
+    </div>
+    <div class="nav-item" onclick="showPage('expenses')" id="nav-expenses">
+      <span class="icon">💸</span> Matumizi
+    </div>
+    <div class="nav-item" onclick="showPage('reports')" id="nav-reports">
+      <span class="icon">📈</span> Ripoti
+    </div>
+
+    <div class="nav-bottom">
+      <div class="nav-item" onclick="logout()">
+        <span class="icon">🚪</span> Toka
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main" id="main">
+    <div class="topbar">
+      <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="user-badge" id="userBadge">...</div>
+    </div>
+
+    <div class="content">
+
+      <!-- HOME PAGE -->
+      <div class="page active" id="page-home">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Mauzo Yote</div>
+            <div class="stat-value green" id="statSales">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Matumizi Yote</div>
+            <div class="stat-value red" id="statExpenses">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Faida</div>
+            <div class="stat-value" id="statProfit">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Bidhaa Chache</div>
+            <div class="stat-value yellow" id="statLowStock">0</div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div class="section-title">Mauzo ya Leo</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Wakati</th>
+                <th>Jumla</th>
+                <th>Malipo</th>
+              </tr>
+            </thead>
+            <tbody id="todaySalesBody">
+              <tr><td colspan="3"><div class="loading">Inapakia...</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PRODUCTS PAGE -->
+      <div class="page" id="page-products">
+        <div class="section-header">
+          <div class="section-title">📦 Bidhaa</div>
+          <button class="btn-sm" onclick="openModal('addProduct')">+ Ongeza</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bidhaa</th>
+                <th>Bei</th>
+                <th>Stock</th>
+                <th>Hali</th>
+              </tr>
+            </thead>
+            <tbody id="productsBody">
+              <tr><td colspan="4"><div class="loading">Inapakia...</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SALES PAGE -->
+      <div class="page" id="page-sales">
+        <div class="section-header">
+          <div class="section-title">🛒 Mauzo</div>
+          <button class="btn-sm" onclick="openModal('addSale')">+ Rekodi</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tarehe</th>
+                <th>Jumla</th>
+                <th>Malipo</th>
+                <th>Vitu</th>
+              </tr>
+            </thead>
+            <tbody id="salesBody">
+              <tr><td colspan="4"><div class="loading">Inapakia...</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- EMPLOYEES PAGE -->
+      <div class="page" id="page-employees">
+        <div class="section-header">
+          <div class="section-title">👥 Wafanyakazi</div>
+          <button class="btn-sm" onclick="openModal('addEmployee')">+ Ongeza</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Jina</th>
+                <th>Wajibu</th>
+                <th>Mshahara</th>
+                <th>Simu</th>
+              </tr>
+            </thead>
+            <tbody id="employeesBody">
+              <tr><td colspan="4"><div class="loading">Inapakia...</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- EXPENSES PAGE -->
+      <div class="page" id="page-expenses">
+        <div class="section-header">
+          <div class="section-title">💸 Matumizi</div>
+          <button class="btn-sm" onclick="openModal('addExpense')">+ Ongeza</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kichwa</th>
+                <th>Kiasi</th>
+                <th>Aina</th>
+                <th>Tarehe</th>
+              </tr>
+            </thead>
+            <tbody id="expensesBody">
+              <tr><td colspan="4"><div class="loading">Inapakia...</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REPORTS PAGE -->
+      <div class="page" id="page-reports">
+        <div class="section-title" style="margin-bottom:16px">📈 Ripoti ya Leo</div>
+        <div class="stats-grid" id="reportStats">
+          <div class="stat-card">
+            <div class="stat-label">Mauzo</div>
+            <div class="stat-value green" id="rSales">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Matumizi</div>
+            <div class="stat-value red" id="rExpenses">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Faida</div>
+            <div class="stat-value" id="rProfit">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Idadi Mauzo</div>
+            <div class="stat-value blue" id="rCount">0</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── MODALS ── -->
+
+<!-- Add Product -->
+<div class="modal-overlay" id="modal-addProduct">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Ongeza Bidhaa</div>
+      <button class="close-btn" onclick="closeModal('addProduct')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Jina la Bidhaa</label>
+      <input type="text" id="pName" placeholder="Mfano: Sukari">
+    </div>
+    <div class="form-group">
+      <label>Maelezo (si lazima)</label>
+      <input type="text" id="pDesc" placeholder="Maelezo mafupi">
+    </div>
+    <div class="form-group">
+      <label>Bei ya Kununua (Ksh)</label>
+      <input type="number" id="pBuyPrice" placeholder="0">
+    </div>
+    <div class="form-group">
+      <label>Bei ya Kuuza (Ksh)</label>
+      <input type="number" id="pSellPrice" placeholder="0">
+    </div>
+    <div class="form-group">
+      <label>Idadi Iliyopo</label>
+      <input type="number" id="pQty" placeholder="0">
+    </div>
+    <div class="form-group">
+      <label>Kitengo</label>
+      <input type="text" id="pUnit" placeholder="pcs / kg / lita">
+    </div>
+    <div class="form-group">
+      <label>Tahadhari Stock Chini ya</label>
+      <input type="number" id="pAlert" placeholder="10">
+    </div>
+    <button class="btn btn-primary" onclick="addProduct()">Hifadhi Bidhaa</button>
+  </div>
+</div>
+
+<!-- Add Sale -->
+<div class="modal-overlay" id="modal-addSale">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Rekodi Muuzo</div>
+      <button class="close-btn" onclick="closeModal('addSale')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Bidhaa</label>
+      <select id="sProduct"></select>
+    </div>
+    <div class="form-group">
+      <label>Idadi</label>
+      <input type="number" id="sQty" placeholder="1" min="1">
+    </div>
+    <div class="form-group">
+      <label>Njia ya Malipo</label>
+      <select id="sPayment">
+        <option value="cash">Taslimu</option>
+        <option value="mpesa">M-Pesa</option>
+        <option value="bank">Benki</option>
+        <option value="credit">Deni</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Maelezo (si lazima)</label>
+      <input type="text" id="sNote" placeholder="Maelezo ya muuzo">
+    </div>
+    <button class="btn btn-primary" onclick="addSale()">Hifadhi Muuzo</button>
+  </div>
+</div>
+
+<!-- Add Employee -->
+<div class="modal-overlay" id="modal-addEmployee">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Ongeza Mfanyakazi</div>
+      <button class="close-btn" onclick="closeModal('addEmployee')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Jina Kamili</label>
+      <input type="text" id="eName" placeholder="Jina la mfanyakazi">
+    </div>
+    <div class="form-group">
+      <label>Simu</label>
+      <input type="text" id="ePhone" placeholder="07xxxxxxxx">
+    </div>
+    <div class="form-group">
+      <label>Wajibu</label>
+      <select id="eRole">
+        <option value="manager">Meneja</option>
+        <option value="cashier">Cashier</option>
+        <option value="guard">Askari</option>
+        <option value="cleaner">Msafi</option>
+        <option value="other">Nyingine</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Mshahara (Ksh)</label>
+      <input type="number" id="eSalary" placeholder="0">
+    </div>
+    <button class="btn btn-primary" onclick="addEmployee()">Hifadhi Mfanyakazi</button>
+  </div>
+</div>
+
+<!-- Add Expense -->
+<div class="modal-overlay" id="modal-addExpense">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Ongeza Matumizi</div>
+      <button class="close-btn" onclick="closeModal('addExpense')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Kichwa</label>
+      <input type="text" id="exTitle" placeholder="Mfano: Kodi ya duka">
+    </div>
+    <div class="form-group">
+      <label>Kiasi (Ksh)</label>
+      <input type="number" id="exAmount" placeholder="0">
+    </div>
+    <div class="form-group">
+      <label>Aina</label>
+      <select id="exCategory">
+        <option value="rent">Kodi</option>
+        <option value="utilities">Umeme/Maji</option>
+        <option value="salaries">Mishahara</option>
+        <option value="supplies">Vifaa</option>
+        <option value="transport">Usafiri</option>
+        <option value="other">Nyingine</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Maelezo (si lazima)</label>
+      <input type="text" id="exNote" placeholder="Maelezo zaidi">
+    </div>
+    <button class="btn btn-primary" onclick="addExpense()">Hifadhi Matumizi</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = 'https://taskapi-wwk5.onrender.com/api/v1';
+  let token = localStorage.getItem('token') || '';
+  let userName = localStorage.getItem('userName') || '';
+
+  // ── INIT ──
+  if (token) showDashboard();
+
+  // ── AUTH ──
+  function showLogin() {
+    document.getElementById('loginPage').style.display = 'flex';
+    document.getElementById('registerPage').style.display = 'none';
+  }
+
+  function showRegister() {
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('registerPage').style.display = 'flex';
+  }
+
+  async function login() {
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+    if (!email || !password) return showToast('Jaza sehemu zote', 'error');
+
+    const form = new URLSearchParams();
+    form.append('username', email);
+    form.append('password', password);
+
+    try {
+      const res = await fetch(`${API}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: form
+      });
+      const data = await res.json();
+      if (!res.ok) return showToast(data.detail || 'Imeshindwa', 'error');
+      token = data.access_token;
+      localStorage.setItem('token', token);
+      showDashboard();
+      showToast('Umeingia kikamilifu!', 'success');
+    } catch (e) {
+      showToast('Tatizo la mtandao', 'error');
+    }
+  }
+
+  async function register() {
+    const full_name = document.getElementById('regName').value;
+    const email = document.getElementById('regEmail').value;
+    const password = document.getElementById('regPassword').value;
+    if (!full_name || !email || !password) return showToast('Jaza sehemu zote', 'error');
+
+    try {
+      const res = await fetch(`${API}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ full_name, email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) return showToast(data.detail || 'Imeshindwa', 'error');
+      showToast('Akaunti imeundwa! Ingia sasa', 'success');
+      showLogin();
+    } catch (e) {
+      showToast('Tatizo la mtandao', 'error');
+    }
+  }
+
+  function logout() {
+    token = '';
+    userName = '';
+    localStorage.removeItem('token');
+    localStorage.removeItem('userName');
+    document.getElementById('dashboard').style.display = 'none';
+    document.getElementById('loginPage').style.display = 'flex';
+  }
+
+  // ── DASHBOARD ──
+  function showDashboard() {
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('registerPage').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    loadHome();
+  }
+
+  // ── NAVIGATION ──
+  function showPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(`page-${page}`).classList.add('active');
+    document.getElementById(`nav-${page}`).classList.add('active');
+
+    const titles = { home: 'Dashboard', products: 'Bidhaa', sales: 'Mauzo', employees: 'Wafanyakazi', expenses: 'Matumizi', reports: 'Ripoti' };
+    document.getElementById('topbarTitle').textContent = titles[page];
+    closeSidebar();
+
+    if (page === 'home') loadHome();
+    if (page === 'products') loadProducts();
+    if (page === 'sales') loadSales();
+    if (page === 'employees') loadEmployees();
+    if (page === 'expenses') loadExpenses();
+    if (page === 'reports') loadReports();
+  }
+
+  // ── SIDEBAR ──
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('open');
+  }
+
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('open');
+  }
+
+  // ── API HELPER ──
+  async function api(path, method = 'GET', body = null) {
+    const opts = {
+      method,
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+    };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(`${API}${path}`, opts);
+    if (res.status === 401) { logout(); return null; }
+    if (res.status === 204) return true;
+    return await res.json();
+  }
+
+  // ── FORMAT ──
+  function ksh(n) { return 'Ksh ' + Number(n).toLocaleString(); }
+  function fmtDate(d) { return new Date(d).toLocaleDateString('sw-KE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+
+  // ── HOME ──
+  async function loadHome() {
+    const summary = await api('/reports/summary');
+    const daily = await api('/reports/daily');
+    if (!summary) return;
+
+    document.getElementById('statSales').textContent = ksh(summary.total_sales);
+    document.getElementById('statExpenses').textContent = ksh(summary.total_expenses);
+    const profit = summary.profit;
+    const profitEl = document.getElementById('statProfit');
+    profitEl.textContent = ksh(profit);
+    profitEl.className = `stat-value ${profit >= 0 ? 'green' : 'red'}`;
+    document.getElementById('statLowStock').textContent = summary.low_stock_products;
+
+    const sales = await api('/sales?limit=5');
+    const tbody = document.getElementById('todaySalesBody');
+    if (!sales || sales.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="3"><div class="empty-state"><div class="icon">🛒</div>Hakuna mauzo bado</div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = sales.map(s => `
+      <tr>
+        <td>${fmtDate(s.created_at)}</td>
+        <td><strong>${ksh(s.total_amount)}</strong></td>
+        <td><span class="badge badge-green">${paymentLabel(s.payment_method)}</span></td>
+      </tr>
+    `).join('');
+  }
+
+  // ── PRODUCTS ──
+  async function loadProducts() {
+    const products = await api('/products');
+    const tbody = document.getElementById('productsBody');
+    if (!products || products.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state"><div class="icon">📦</div>Hakuna bidhaa bado</div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = products.map(p => `
+      <tr>
+        <td><strong>${p.name}</strong><br><small style="color:var(--muted)">${p.unit}</small></td>
+        <td>${ksh(p.selling_price)}</td>
+        <td>${p.quantity}</td>
+        <td><span class="badge ${p.quantity <= p.low_stock_alert ? 'badge-red' : 'badge-green'}">${p.quantity <= p.low_stock_alert ? 'Chache' : 'Sawa'}</span></td>
+      </tr>
+    `).join('');
+  }
+
+  async function addProduct() {
+    const body = {
+      name: document.getElementById('pName').value,
+      description: document.getElementById('pDesc').value || null,
+      buying_price: parseFloat(document.getElementById('pBuyPrice').value),
+      selling_price: parseFloat(document.getElementById('pSellPrice').value),
+      quantity: parseInt(document.getElementById('pQty').value) || 0,
+      unit: document.getElementById('pUnit').value || 'pcs',
+      low_stock_alert: parseInt(document.getElementById('pAlert').value) || 10
+    };
+    if (!body.name || !body.buying_price || !body.selling_price) return showToast('Jaza sehemu zote', 'error');
+    const res = await api('/products/', 'POST', body);
+    if (res && res.id) {
+      showToast('Bidhaa imeongezwa!', 'success');
+      closeModal('addProduct');
+      loadProducts();
+    }
+  }
+
+  // ── SALES ──
+  async function loadSales() {
+    const sales = await api('/sales');
+    const tbody = document.getElementById('salesBody');
+    if (!sales || sales.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state"><div class="icon">🛒</div>Hakuna mauzo bado</div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = sales.map(s => `
+      <tr>
+        <td>${fmtDate(s.created_at)}</td>
+        <td><strong>${ksh(s.total_amount)}</strong></td>
+        <td><span class="badge badge-blue">${paymentLabel(s.payment_method)}</span></td>
+        <td>${s.items.length} bidhaa</td>
+      </tr>
+    `).join('');
+  }
+
+  async function openSaleModal() {
+    const products = await api('/products');
+    const sel = document.getElementById('sProduct');
+    if (!products || products.length === 0) {
+      showToast('Ongeza bidhaa kwanza', 'error');
+      return;
+    }
+    sel.innerHTML = products.map(p => `<option value="${p.id}">${p.name} — Stock: ${p.quantity} — ${ksh(p.selling_price)}</option>`).join('');
+    openModal('addSale');
+  }
+
+  async function addSale() {
+    const body = {
+      payment_method: document.getElementById('sPayment').value,
+      note: document.getElementById('sNote').value || null,
+      items: [{
+        product_id: parseInt(document.getElementById('sProduct').value),
+        quantity: parseInt(document.getElementById('sQty').value) || 1
+      }]
+    };
+    const res = await api('/sales/', 'POST', body);
+    if (res && res.id) {
+      showToast('Muuzo umehifadhiwa!', 'success');
+      closeModal('addSale');
+      loadSales();
+    } else if (res && res.detail) {
+      showToast(res.detail, 'error');
+    }
+  }
+
+  // ── EMPLOYEES ──
+  async function loadEmployees() {
+    const employees = await api('/employees');
+    const tbody = document.getElementById('employeesBody');
+    if (!employees || employees.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state"><div class="icon">👥</div>Hakuna wafanyakazi bado</div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = employees.map(e => `
+      <tr>
+        <td><strong>${e.full_name}</strong></td>
+        <td><span class="badge badge-blue">${roleLabel(e.role)}</span></td>
+        <td>${ksh(e.salary)}</td>
+        <td>${e.phone || '—'}</td>
+      </tr>
+    `).join('');
+  }
+
+  async function addEmployee() {
+    const body = {
+      full_name: document.getElementById('eName').value,
+      phone: document.getElementById('ePhone').value || null,
+      role: document.getElementById('eRole').value,
+      salary: parseFloat(document.getElementById('eSalary').value) || 0
+    };
+    if (!body.full_name || !body.salary) return showToast('Jaza sehemu zote', 'error');
+    const res = await api('/employees/', 'POST', body);
+    if (res && res.id) {
+      showToast('Mfanyakazi ameongezwa!', 'success');
+      closeModal('addEmployee');
+      loadEmployees();
+    }
+  }
+
+  // ── EXPENSES ──
+  async function loadExpenses() {
+    const expenses = await api('/expenses');
+    const tbody = document.getElementById('expensesBody');
+    if (!expenses || expenses.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state"><div class="icon">💸</div>Hakuna matumizi bado</div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = expenses.map(e => `
+      <tr>
+        <td><strong>${e.title}</strong></td>
+        <td style="color:var(--danger)">${ksh(e.amount)}</td>
+        <td><span class="badge badge-yellow">${categoryLabel(e.category)}</span></td>
+        <td>${fmtDate(e.created_at)}</td>
+      </tr>
+    `).join('');
+  }
+
+  async function addExpense() {
+    const body = {
+      title: document.getElementById('exTitle').value,
+      amount: parseFloat(document.getElementById('exAmount').value),
+      category: document.getElementById('exCategory').value,
+      note: document.getElementById('exNote').value || null
+    };
+    if (!body.title || !body.amount) return showToast('Jaza sehemu zote', 'error');
+    const res = await api('/expenses/', 'POST', body);
+    if (res && res.id) {
+      showToast('Matumizi yamehifadhiwa!', 'success');
+      closeModal('addExpense');
+      loadExpenses();
+    }
+  }
+
+  // ── REPORTS ──
+  async function loadReports() {
+    const daily = await api('/reports/daily');
+    if (!daily) return;
+    document.getElementById('rSales').textContent = ksh(daily.total_sales);
+    document.getElementById('rExpenses').textContent = ksh(daily.total_expenses);
+    const profit = daily.profit;
+    const el = document.getElementById('rProfit');
+    el.textContent = ksh(profit);
+    el.className = `stat-value ${profit >= 0 ? 'green' : 'red'}`;
+    document.getElementById('rCount').textContent = daily.number_of_sales;
+  }
+
+  // ── MODAL ──
+  function openModal(name) {
+    if (name === 'addSale') { openSaleModal(); return; }
+    document.getElementById(`modal-${name}`).classList.add('open');
+  }
+
+  function closeModal(name) {
+    document.getElementById(`modal-${name}`).classList.remove('open');
+  }
+
+  // ── TOAST ──
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // ── LABELS ──
+  function paymentLabel(p) {
+    return { cash: 'Taslimu', mpesa: 'M-Pesa', bank: 'Benki', credit: 'Deni' }[p] || p;
+  }
+
+  function roleLabel(r) {
+    return { manager: 'Meneja', cashier: 'Cashier', guard: 'Askari', cleaner: 'Msafi', other: 'Nyingine' }[r] || r;
+  }
+
+  function categoryLabel(c) {
+    return { rent: 'Kodi', utilities: 'Umeme/Maji', salaries: 'Mishahara', supplies: 'Vifaa', transport: 'Usafiri', other: 'Nyingine' }[c] || c;
+  }
+</script>
+</body>
+</html>
